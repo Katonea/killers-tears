@@ -5,7 +5,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>살인마의 눈물</title>
 <style>
   :root { --bone: #ece5d6; --dim: #b3ab9d; --blood: #d92c1f; --tear: #8fd4ff; }
@@ -43,6 +43,25 @@
   button { font: inherit; font-size: 20px; font-weight: 700; padding: 13px 34px; border: 0; background: var(--blood); color: #fff; cursor: pointer; align-self: start; } button:hover { background: #f0402f; } button:focus-visible { outline: 3px solid var(--tear); outline-offset: 3px; }
   .hint { font-size: 15px; color: var(--dim); margin-top: 14px; }
   #figs { position: fixed; inset: auto 0 9% 0; } #figs span { position: absolute; transform: translateX(-50%); text-align: center; font-size: 17px; } #figs small { display: block; font-size: 14px; color: var(--dim); max-width: 7.5em; }
+  /* phones: thumbs at the bottom corners, readouts along the top */
+  .pad { display: none; }
+  .touch { --l: max(16px, env(safe-area-inset-left)); --r: max(16px, env(safe-area-inset-right)); --b: max(14px, env(safe-area-inset-bottom)); --t: max(10px, env(safe-area-inset-top)); position: fixed; inset: 0; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .touch canvas { touch-action: none; } .touch .pad { display: block; } .touch [data-code] { pointer-events: auto; touch-action: none; cursor: pointer; } .touch .held, .touch .held div { background: rgba(217,44,31,.6); }
+  .touch #count { left: var(--l); top: var(--t); } .touch #left { font-size: 44px; } .touch #count small { font-size: 13px; margin-top: 2px; }
+  .touch #tears { left: var(--l); top: calc(var(--t) + 74px); bottom: auto; align-items: center; gap: 8px; } .touch #tears svg { width: 22px; height: 31px; } .touch #tears b { font-size: 15px; } .touch #tsub { display: none; }
+  .touch #gens { top: calc(var(--t) + 4px); gap: 5px; } .touch #gens i { width: 17px; height: 22px; } .touch #genlab { top: calc(var(--t) + 34px); font-size: 13px; } .touch #clock { right: calc(var(--r) + 108px); top: calc(var(--t) + 8px); font-size: 16px; }
+  .touch #note { top: calc(var(--t) + 58px); font-size: 15px; } .touch #say, .touch #prompt, .touch #note { white-space: normal; text-align: center; justify-content: center; width: 42vw; } .touch #say { bottom: var(--b); font-size: 17px; } .touch #prompt { font-size: 15px; } .touch #multi { font-size: 30px; }
+  .touch #sys { position: absolute; right: var(--r); top: var(--t); display: flex; gap: 8px; } #sys div { width: 46px; height: 46px; background: rgba(10,12,18,.62); border: 1.5px solid rgba(236,229,214,.6); } #sys svg { width: 100%; height: 100%; fill: none; stroke: var(--bone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } #sys .off { opacity: .45; }
+  .touch #skills { right: 0; bottom: 0; display: block; } .touch .sk { position: absolute; font-size: 13px; line-height: 16px; width: 66px; white-space: nowrap; } .touch .sk div { margin-bottom: 2px; border-radius: 50%; } .touch .sk u { border-radius: 50%; }
+  .touch .sk[data-code=Mouse0] { right: var(--r); bottom: var(--b); width: 92px; } .touch .sk[data-code=Mouse0] div { width: 92px; height: 92px; } .touch .sk[data-code=Mouse0] svg { left: 24px; top: 24px; }
+  .touch .sk[data-code=ShiftLeft] { right: calc(var(--r) + 108px); bottom: var(--b); } .touch .sk[data-code=KeyQ] { right: calc(var(--r) + 108px); bottom: calc(var(--b) + 94px); }
+  .touch #acts { position: absolute; right: var(--r); bottom: calc(var(--b) + 122px); display: flex; flex-direction: column-reverse; align-items: end; gap: 8px; } #acts div { min-width: 68px; padding: 0 10px; line-height: 46px; text-align: center; font-size: 15px; font-weight: 700; background: var(--bone); color: #15120f; text-shadow: none; } .touch #acts .held { color: #fff; background: var(--blood); }
+  .touch #stick { position: absolute; left: calc(var(--l) + 18px); bottom: calc(var(--b) + 14px); width: 112px; height: 112px; border-radius: 50%; border: 1.5px solid rgba(236,229,214,.45); background: rgba(10,12,18,.3); } #stick i { position: absolute; left: 31px; top: 31px; width: 50px; height: 50px; border-radius: 50%; background: rgba(236,229,214,.55); }
+  .touch .screen { justify-content: safe center; overflow-y: auto; touch-action: pan-y; padding: 14px max(7vw, env(safe-area-inset-right)) 14px max(7vw, env(safe-area-inset-left)); } .touch .screen > * { flex-shrink: 0; } .touch .screen h1 { font-size: 38px; margin-bottom: 6px; } .touch .screen p { font-size: 15px; margin-bottom: 10px; } .touch .screen table { margin-bottom: 12px; } .touch td { font-size: 14px; padding: 1px 14px 1px 0; } .touch td kbd { font-size: 13px; white-space: nowrap; } .touch .hint { font-size: 13px; margin-top: 8px; }
+  @media (orientation: portrait) {
+    .touch #gens { top: calc(var(--t) + 62px); left: auto; right: var(--r); transform: none; gap: 4px; } .touch #gens i { width: 14px; } .touch #genlab { top: calc(var(--t) + 90px); left: auto; right: var(--r); transform: none; }
+    .touch #note { top: calc(var(--t) + 124px); } .touch #note, .touch #prompt { width: 88vw; } .touch #say { width: 88vw; top: 28%; bottom: auto; } .touch .screen { justify-content: safe end; padding-bottom: calc(var(--b) + 28px); background: linear-gradient(0deg, rgba(6,8,14,.92), rgba(6,8,14,.6) 60%, transparent); }
+  }
   @media (max-height: 640px) { #left { font-size: 52px; } .screen p { margin-bottom: 12px; font-size: 16px; } td { padding-top: 1px; padding-bottom: 1px; } }
 </style>
 </head>
@@ -54,19 +73,21 @@
   <div id="gens"></div><div id="genlab"></div><div id="clock"></div><div id="note" role="status"></div>
   <div id="dot"></div><div id="multi" class="serif"></div><div id="bar" hidden><i></i></div><div id="prompt"></div><div id="say" class="serif"></div>
   <div id="tears"><svg viewBox="0 0 46 64"><defs><linearGradient id="tg" x1="0" x2="0" y1="1" y2="0"><stop id="t0" offset="0" stop-color="#8fd4ff"/><stop id="t1" offset="0" stop-color="#0c1018" stop-opacity=".6"/></linearGradient></defs><path d="M23 3C23 3 4 28 4 42a19 19 0 0 0 38 0C42 28 23 3 23 3Z" fill="url(#tg)" stroke="#8fd4ff" stroke-width="2.5"/></svg><span><b id="tlab">눈물</b><em id="tsub" style="font-style:normal">당할수록 차오른다</em></span></div>
+  <div id="stick" class="pad"><i></i></div><div id="acts" class="pad"><div data-code="KeyE" hidden></div><div data-code="KeyF" hidden></div><div data-code="Space" hidden></div></div>
+  <div id="sys" class="pad"><div data-code="KeyM" role="button" aria-label="음소거"><svg viewBox="0 0 46 46"><path d="M11 19h6l8-7v22l-8-7h-6zM31 18q4 5 0 10"/></svg></div><div data-code="KeyP" role="button" aria-label="정지"><svg viewBox="0 0 46 46"><path d="M18 14v18M28 14v18"/></svg></div></div>
   <div id="skills">
-    <div class="sk"><div><svg viewBox="0 0 44 44"><path d="M4 8l5 5m3 3l5 5m3 3l5 5"/><path d="M27 25c9-3 15 4 11 11-4 6-13 5-14-2l5 2"/></svg><u id="c1"></u><b id="n1"></b></div>Q 사슬</div>
-    <div class="sk"><div><svg viewBox="0 0 44 44"><path d="M22 8l14 14-14 14M9 8l14 14L9 36"/></svg><u id="c2"></u><b id="n2"></b></div>Shift 돌진</div>
-    <div class="sk"><div><svg viewBox="0 0 44 44"><path d="M9 38l9-12M17 27L32 6l7 7-7 4 2 5-7 1 0 6-5 2z"/></svg><u id="c0"></u><b id="n0"></b></div>좌클릭</div>
+    <div class="sk" data-code="KeyQ"><div><svg viewBox="0 0 44 44"><path d="M4 8l5 5m3 3l5 5m3 3l5 5"/><path d="M27 25c9-3 15 4 11 11-4 6-13 5-14-2l5 2"/></svg><u id="c1"></u><b id="n1"></b></div><span data-t="사슬">Q 사슬</span></div>
+    <div class="sk" data-code="ShiftLeft"><div><svg viewBox="0 0 44 44"><path d="M22 8l14 14-14 14M9 8l14 14L9 36"/></svg><u id="c2"></u><b id="n2"></b></div><span data-t="돌진">Shift 돌진</span></div>
+    <div class="sk" data-code="Mouse0"><div><svg viewBox="0 0 44 44"><path d="M9 38l9-12M17 27L32 6l7 7-7 4 2 5-7 1 0 6-5 2z"/></svg><u id="c0"></u><b id="n0"></b></div><span data-t="공격">좌클릭</span></div>
   </div>
 </div>
 <div id="figs" hidden></div>
 <div class="screen" id="screen"><h1></h1><p></p><table></table><button id="go"></button><div class="hint"></div></div>
 <script src="vendor/three.js"></script>
-<script src="config.js"></script>
-<script src="sim.js"></script>
-<script src="view.js"></script>
-<script src="audio.js"></script>
+<script src="config.js?v=2"></script>
+<script src="sim.js?v=2"></script>
+<script src="view.js?v=2"></script>
+<script src="audio.js?v=2"></script>
 <script>
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
@@ -84,14 +105,35 @@ const down = new Set(), hit = new Set(), pressed = c => hit.has(c), look = { yaw
 let turnX = 0;
 addEventListener('keydown', e => { startAudio(); if (!e.repeat) { down.add(e.code); hit.add(e.code); } if (scene === 'play' && !e.metaKey && !e.ctrlKey) e.preventDefault(); });
 addEventListener('keyup', e => down.delete(e.code));
-addEventListener('mousedown', e => { startAudio(); if (scene !== 'play') return; if (document.pointerLockElement !== $('game')) lock(); down.add('Mouse' + e.button); hit.add('Mouse' + e.button); });
+addEventListener('mousedown', e => { if (finger) return; startAudio(); if (scene !== 'play') return; if (document.pointerLockElement !== $('game')) lock(); down.add('Mouse' + e.button); hit.add('Mouse' + e.button); });
 addEventListener('mouseup', e => down.delete('Mouse' + e.button));
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => { down.clear(); if (scene === 'play' && !params.has('manual') && !CHEAP) go('pause'); });
 addEventListener('mousemove', e => { // works unlocked too, for browsers that refuse the lock
-  if (scene !== 'play' || Math.abs(e.movementX) > 400) return; const s = tune.mouse_sens * (view.sim.k.stun > 0 ? .3 : 1);
-  look.yaw -= e.movementX * s; look.pitch = Math.max(-1.35, Math.min(1.3, look.pitch - e.movementY * s)); turnX += e.movementX;
+  if (!finger && scene === 'play' && Math.abs(e.movementX) <= 400) turnBy(e.movementX, e.movementY, tune.mouse_sens);
 });
+function turnBy(dx, dy, sens) { const s = sens * (view.sim.k.stun > 0 ? .3 : 1); look.yaw -= dx * s; look.pitch = Math.max(-1.35, Math.min(1.3, look.pitch - dy * s)); turnX += dx * sens / tune.mouse_sens; }
+
+// ---- Touch: left thumb walks, right thumb looks, buttons press the same codes as the keys -----
+let touch = matchMedia('(pointer: coarse)').matches || params.has('touch'), finger = false; // finger: the last press was a touch, so the mouse events the browser makes from it are ignored
+const fingers = new Map(), stick = { x: 0, y: 0 }, STICK = 48;
+document.body.classList.toggle('touch', touch);
+function useTouch() { touch = true; document.body.classList.add('touch'); labels(); go(scene); }
+function labels() { if (touch) for (const e of document.querySelectorAll('[data-t]')) e.textContent = e.dataset.t; }
+function moveStick(f) { let x = 0, y = 0; if (f) { x = (f.x - f.x0) / STICK; y = (f.y - f.y0) / STICK; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } }
+  const s = $('stick').style; s.left = f ? f.x0 - 57 + 'px' : ''; s.top = f ? f.y0 - 57 + 'px' : ''; s.bottom = f ? 'auto' : ''; $('stick').firstChild.style.transform = `translate(${x * STICK}px,${y * STICK}px)`;
+  const live = Math.hypot(x, y) > .15; stick.x = live ? x : 0; stick.y = live ? y : 0; }
+function lift(id) { const f = fingers.get(id); if (!f) return; fingers.delete(id); if (f.role === 'stick') moveStick(); if (f.el) { f.el.classList.remove('held'); down.delete(f.el.dataset.code); } }
+addEventListener('pointerdown', e => {
+  finger = e.pointerType === 'touch'; if (!finger) return; if (!touch) useTouch(); if (scene !== 'play') return;
+  const el = e.target.closest?.('[data-code]'), left = e.clientX < innerWidth * .45 && ![...fingers.values()].some(f => f.role === 'stick');
+  const f = { role: el ? 'button' : left ? 'stick' : 'look', el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; fingers.set(e.pointerId, f);
+  if (el) { down.add(el.dataset.code); hit.add(el.dataset.code); el.classList.add('held'); } else if (left) moveStick(f);
+});
+addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (!f) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; if (f.role === 'stick') moveStick(f); else turnBy(dx, dy, tune.touch_sens); }); // a drag that starts on a button turns too
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => lift(e.pointerId));
+document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play' && !params.has('manual')) go('pause'); });
+function wide() { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {} } // iPhones have neither; the page works without
 function lock() { try { const p = $('game').requestPointerLock?.(); p?.catch?.(() => {}); } catch {} }
 let wasLocked = false;
 document.addEventListener('pointerlockchange', () => { const on = !!document.pointerLockElement; if (wasLocked && !on && scene === 'play') go('pause'); wasLocked = on; });
@@ -101,14 +143,14 @@ addEventListener('resize', () => view.resize());
 let audio = null, muted = false;
 function startAudio() {
   if (!audio) { const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination); audio = { ac, out }; try { KA.start(audio); } catch (e) { console.warn('no sound', e); } }
-  if (audio.ac.state === 'suspended') audio.ac.resume();
+  if (audio.ac.state !== 'running') audio.ac.resume(); // iPhones also report 'interrupted'
 }
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+function setMuted(m) { muted = m; document.querySelector('[data-code=KeyM]').classList.toggle('off', m); if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
 addEventListener('tune', () => setMuted(muted));
 
 // ---- The game ----------------------------------------------------------------------------
 let scene, state, sim, freeze = 0;
-const view = new KT.View($('game'), CHEAP);
+const view = new KT.View($('game'), CHEAP, touch);
 function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed + (reset.n = (reset.n || 0) + 1) - 1;
   sim = new KT.Sim(tune, rng); view.build(sim); look.yaw = Math.PI; look.pitch = 0; freeze = 0; lastSay = 0; said.clear();
@@ -116,22 +158,24 @@ function reset() {
   $('gens').innerHTML = sim.map.gens.map(() => '<i></i>').join('');
 }
 const KEYS = [['W A S D', '이동'], ['마우스', '시점 (방향키 ← → 가능)'], ['좌클릭', '휘두르기: 앞에 있는 모두를 벤다'], ['Q', '사슬: 멀리 있는 생존자를 끌어온다'], ['Shift', '돌진: 내려진 판자도 부순다'], ['E', '쓰러진 생존자 처형'], ['F', '업기, 갈고리에 걸기'], ['Space', '발전기 차기, 판자 부수기, 창틀 넘기'], ['P / M', '정지 / 음소거']];
+const TOUCH_KEYS = [['왼쪽 끌기', '이동'], ['오른쪽 끌기', '시점'], ['공격', '앞에 있는 모두를 벤다. 누른 채 끌면 시점도 돈다'], ['사슬', '멀리 있는 생존자를 끌어온다'], ['돌진', '내려진 판자도 부순다'], ['흰 버튼', '처형, 업기, 갈고리, 발전기 차기는 가까이 가면 뜬다']];
+const keys = () => table(touch ? TOUCH_KEYS : KEYS), hint = (t, k) => touch ? t : k;
 const table = rows => rows.map(([a, b]) => `<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('');
 const mmss = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`;
-function screen(h, p, rows, btn, hint) { const s = $('screen'); s.hidden = !h; if (!h) return; s.querySelector('h1').textContent = h; s.querySelector('p').textContent = p; s.querySelector('table').innerHTML = rows; $('go').textContent = btn; s.querySelector('.hint').textContent = hint || ''; }
+function panel(h, p, rows, btn, hint) { const s = $('screen'); s.hidden = !h; if (!h) return; s.querySelector('h1').textContent = h; s.querySelector('p').textContent = p; s.querySelector('table').innerHTML = rows; $('go').textContent = btn; s.querySelector('.hint').textContent = hint || ''; }
 function results() { const s = sim.stats; return [['처치', s.kills], ['처형', s.executions], ['갈고리', `${s.hooks}회 (희생 ${s.hookKills}명)`], ['한 번에 벤 최대 인원', s.bestSwing], ['판자에 맞음', s.stuns], ['손전등에 당함', s.blinds], ['조롱당함', s.taunts], ['시간', mmss(sim.t)]].map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join(''); }
 function go(to) {
-  scene = to; $('hud').hidden = !['play', 'pause'].includes(to); $('figs').hidden = to !== 'figures'; down.clear(); hit.clear();
+  scene = to; $('hud').hidden = !(to === 'play' || to === 'pause' && !touch); $('figs').hidden = to !== 'figures'; down.clear(); hit.clear(); for (const id of [...fingers.keys()]) lift(id);
   if (to !== 'play') { wasLocked = false; if (document.pointerLockElement) document.exitPointerLock(); KAheat(0); }
-  if (to === 'title') screen('살인마의 눈물', '십 년 동안 판자에 맞았다. 손전등에 눈이 멀었고, 출구 앞에서 조롱당했다. 오늘 밤은 백 명이다. 발전기 열 대가 모두 켜지기 전에 한 명도 남기지 마라.', table(KEYS), '사냥 시작', 'Enter로도 시작');
-  else if (to === 'pause') screen('정지', '생존자들이 숨을 고르고 있다.', table(KEYS), '계속하기', 'Enter 또는 P');
-  else if (to === 'over') screen('불이 켜졌다', `발전기 열 대가 모두 돌아간다. ${sim.left}명이 살아서 웃는다. 가면 아래로 또 눈물이 흐른다.`, results(), '다시 사냥하기', 'Enter 또는 R');
-  else if (to === 'results') screen('아무도 웃지 않는다', '백 명 모두 사라졌다. 십 년 만에 조용한 밤이다. 살인마는 가면을 벗고 눈물을 닦았다.', results(), '다시 사냥하기', 'Enter 또는 R');
-  else screen();
+  if (to === 'title') panel('살인마의 눈물', '십 년 동안 판자에 맞았다. 손전등에 눈이 멀었고, 출구 앞에서 조롱당했다. 오늘 밤은 백 명이다. 발전기 열 대가 모두 켜지기 전에 한 명도 남기지 마라.', keys(), '사냥 시작', hint('가로로 돌리면 더 넓게 보인다', 'Enter로도 시작'));
+  else if (to === 'pause') panel('정지', '생존자들이 숨을 고르고 있다.', keys(), '계속하기', hint('', 'Enter 또는 P'));
+  else if (to === 'over') panel('불이 켜졌다', `발전기 열 대가 모두 돌아간다. ${sim.left}명이 살아서 웃는다. 가면 아래로 또 눈물이 흐른다.`, results(), '다시 사냥하기', hint('', 'Enter 또는 R'));
+  else if (to === 'results') panel('아무도 웃지 않는다', '백 명 모두 사라졌다. 십 년 만에 조용한 밤이다. 살인마는 가면을 벗고 눈물을 닦았다.', results(), '다시 사냥하기', hint('', 'Enter 또는 R'));
+  else panel();
   if (to === 'figures') $('figs').innerHTML = [['살인마', '우는 가면'], ...KT.ROLES.map(r => [r.name, r.info])].map(([a, b], i) => `<span style="left:0" data-i="${i}">${a}<small>${b}</small></span>`).join('');
 }
 $('go').onclick = () => { startAudio(); advance(); };
-function advance() { if (scene === 'pause') go('play'); else { if (sim.t > 0) reset(); go('play'); } lock(); }
+function advance() { if (scene === 'pause') go('play'); else { if (sim.t > 0) reset(); go('play'); } if (touch) wide(); else lock(); }
 
 // ---- What he mutters ------------------------------------------------------------------------
 const said = new Set(); let lastSay = 0;
@@ -179,7 +223,7 @@ const scenes = {
     const h = (a, b) => (down.has(a) || down.has(b) ? 1 : 0), any = (...c) => c.some(k => pressed(k)), held = (...c) => c.some(k => down.has(k) || hit.has(k));
     const turn = (h('ArrowRight') - h('ArrowLeft')) * 2.4 * STEP; look.yaw -= turn;
     if (sim.t === 0) once('start');
-    sim.step(STEP, { mx: h('KeyD') - h('KeyA'), mz: h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown'), yaw: look.yaw, attack: any('Mouse0', 'KeyJ'), chain: any('KeyQ'), dash: any('ShiftLeft', 'ShiftRight'), execute: held('KeyE'), carry: any('KeyF'), action: held('Space') });
+    sim.step(STEP, { mx: h('KeyD') - h('KeyA') + stick.x, mz: h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown') - stick.y, yaw: look.yaw, attack: any('Mouse0', 'KeyJ'), chain: any('KeyQ'), dash: any('ShiftLeft', 'ShiftRight'), execute: held('KeyE'), carry: any('KeyF'), action: held('Space') });
     for (const e of sim.events) onEvent(e); sim.events.length = 0;
     if (sim.result) { state.gained = sim.result; go(sim.result === 'win' ? 'results' : 'over'); }
   },
@@ -198,7 +242,10 @@ function hud(dt) {
   sim.map.gens.forEach((g, i) => { const e = $('gens').children[i]; e.style.setProperty('--p', g.p * 100 + '%'); e.className = g.done ? 'done' : g.rate > 0 ? 'busy' : ''; }); $('genlab').textContent = `발전기 ${sim.stats.gens} / 10`;
   const cd = (i, v, m) => { $('c' + i).style.setProperty('--c', 100 * v / m + '%'); $('n' + i).textContent = v > .05 ? (v < 3 ? v.toFixed(1) : Math.ceil(v)) : ''; }; cd(0, k.cd, k.cdMax); cd(1, k.chainCd, tune.chain_cd); cd(2, k.dashCd, tune.dash_cd);
   const f = k.rage > 0 ? k.rage / tune.rage_time : k.tears / 100; for (const t of ['t0', 't1']) $(t).setAttribute('offset', f); $('t0').setAttribute('stop-color', k.rage > 0 ? '#d92c1f' : '#8fd4ff'); $('tlab').textContent = k.rage > 0 ? '피눈물' : `눈물 ${Math.floor(k.tears)}`; $('tsub').textContent = k.rage > 0 ? '공격 대기 절반, 기절 면역' : '당할수록 차오른다';
-  const p = sim.prompts(), o = []; if (p.down) o.push('<kbd>E</kbd>처형', '<kbd>F</kbd>업기'); if (p.hook) o.push('<kbd>F</kbd>갈고리에 걸기'); else if (k.carry) o.push('붉게 빛나는 갈고리로 가라', '<kbd>F</kbd>내려놓기'); if (p.pallet) o.push('<kbd>Space</kbd>판자 부수기'); if (p.window) o.push('<kbd>Space</kbd>창틀 넘기'); if (p.gen) o.push('<kbd>Space</kbd>발전기 차기');
+  const p = sim.prompts(), o = [], act = {}, add = (code, key, label) => { act[code] = label; if (!touch) o.push(`<kbd>${key}</kbd>${label}`); };
+  if (p.down) { add('KeyE', 'E', '처형'); add('KeyF', 'F', '업기'); } if (p.hook) add('KeyF', 'F', '갈고리에 걸기'); else if (k.carry) { o.push('붉게 빛나는 갈고리로 가라'); add('KeyF', 'F', '내려놓기'); }
+  if (p.pallet) add('Space', 'Space', '판자 부수기'); else if (p.window) add('Space', 'Space', '창틀 넘기'); else if (p.gen) add('Space', 'Space', '발전기 차기');
+  for (const e of $('acts').children) { const l = act[e.dataset.code]; e.hidden = !l; if (l) e.textContent = l; }
   if (!o.length && sim.t < 14 && !sim.stats.swings) o.push(sim.t < 7 ? '붉게 비치는 것이 발전기다. 그곳에 생존자가 모인다' : '바닥의 붉은 자국을 따라가면 생존자가 있다'); const s = o.map(x => `<span>${x}</span>`).join(''); if (hud.s !== s) $('prompt').innerHTML = hud.s = s;
   let near = 99; for (const s of sim.s) if (s.st === 'free') near = Math.min(near, Math.hypot(s.x - k.x, s.z - k.z)); KAheat(scene === 'play' ? Math.max(0, Math.min(1, 1 - (near - 4) / 22)) : 0);
 }
@@ -212,14 +259,20 @@ function drawFrame() {
   if (scene === 'title' || scene === 'figures') view.showcase(scene, dt); else { view.draw(freeze > 0 ? 1 : ALPHA, dt, look); hud(dt); }
   if (scene === 'figures') { for (const e of $('figs').children) { const i = +e.dataset.i, p = view.project(i ? -3.6 + (i - 1) * 1.28 : -5.4, 0, 7); e.style.left = p.x + 'px'; } }
 }
-function frame() { tick(); requestAnimationFrame(frame); }
+let shown = 0;
+function frame(t) { pace(t - shown); shown = t; tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > .1) tick(); }
+let slow = 0, frames = 0;
+function pace(ms) { // a phone that stays under 27 fps draws fewer pixels; 30 fps (battery saver) is left alone
+  if (!touch || scene !== 'play' || ms > 500) { slow = frames = 0; return; }
+  slow += ms; if (++frames < 60) return; if (slow / frames > 37 && view.budget > 2e5) { view.budget *= .7; view.resize(); } slow = frames = 0;
+}
 window.game = {
   get scene() { return scene; }, get state() { return state; }, get sim() { return sim; }, look,
   press(code) { hit.add(code); }, hold(code, on) { on ? down.add(code) : down.delete(code); }, get events() { return events; },
   step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
 };
-reset(); go(params.get('scene') || 'title');
+labels(); reset(); go(params.get('scene') || 'title');
 if (scene === 'title' || scene === 'figures') sim.s.forEach(s => { // the cast lines up, everyone else waits in the dark
   const first = scene === 'figures' && s.gi === undefined && sim.s.find(o => o.role === s.role) === s;
   s.x = s.px = first ? -3.6 + s.role * 1.28 : 0; s.z = s.pz = first ? 7 : -300; s.yaw = Math.PI + .3; s.v = 0; if (first && s.role === 0) s.beam = 0;

@@ -80,8 +80,8 @@ function cleaverGeo() { // grip at the origin, blade up +y, edge toward -z
 }
 
 class View {
-  constructor(canvas, cheap) {
-    this.cheap = cheap;
+  constructor(canvas, cheap, light) { // light: phones
+    this.cheap = cheap; this.light = light; this.budget = light ? 6e5 : 1.25e6; /* pixels drawn; 1.25e6 holds 60 fps on an M1 */
     const r = this.r = new T3.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.setPixelRatio(cheap ? .5 : Math.min(devicePixelRatio, 1.5)); r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 1.25; r.shadowMap.enabled = !cheap; r.shadowMap.type = T3.PCFShadowMap;
     this.cam = new T3.PerspectiveCamera(78, 1, .08, 220); this.cam.rotation.order = 'YXZ';
@@ -94,7 +94,7 @@ class View {
     const S = this.scene = new T3.Scene(), m = sim.map; this.sim = sim; this.anim = sim.s.map(() => ({ ph: rand(6), v: 0, yaw: 0, fall: 0 }));
     S.background = C('#141c2c'); S.fog = new T3.FogExp2('#1a2436', .026);
     S.add(new T3.HemisphereLight('#8fa6d8', '#2a2420', 1.5));
-    const moon = this.moon = new T3.DirectionalLight('#a9c2ff', 2.1); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 140 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .04; S.add(moon, moon.target);
+    const moon = this.moon = new T3.DirectionalLight('#a9c2ff', 2.1); moon.castShadow = true; moon.shadow.mapSize.setScalar(this.light ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 140 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .04; S.add(moon, moon.target);
     const eye = this.eye = new T3.SpotLight('#ffb59a', 17, 32, .78, .8, .85); S.add(eye, eye.target);
     this.lamps = [0, 1, 2, 3].map(() => { const l = new T3.PointLight('#ffd98a', 0, 34, 1.5); S.add(l); return l; });
     const add = (geo, o, shadow = true) => { const x = new T3.Mesh(geo, o); x.castShadow = x.receiveShadow = shadow; S.add(x); return x; };
@@ -128,7 +128,7 @@ class View {
     plant(bake(dead), m.trees.filter((_, i) => i % 5 < 2)); const pg0 = bake(pine); plant(pg0, m.trees.filter((_, i) => i % 5 >= 2)); plant(pg0, ring); this.plants.at(-1).castShadow = false;
     const rg = new T3.IcosahedronGeometry(.95, 2), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), k = 1 + .17 * Math.sin(x * 5 + y * 3) * Math.cos(z * 4 - y * 5); rp.setXYZ(i, x * k, y * k * .8, z * k); } rg.computeVertexNormals(); plant(bake([[rg, '#757a80']]), m.rocks, .3);
     const blade = []; for (let i = 0; i < 7; i++) blade.push([cone(.013, rand(.18, .4), 3), rand() < .5 ? '#6f7a4e' : '#87875a', [rand(-.2, .2), .16, rand(-.2, .2)], [rand(-.4, .4), 0, rand(-.4, .4)]]);
-    const n = this.cheap ? 800 : 3800, gr = inst(bake(blade), std(), n, false); for (let i = 0; i < n; i++) gr.setMatrixAt(i, mat([rand(-HALF, HALF), 0, rand(-HALF, HALF)], [0, rand(6), 0], rand(.6, 1.4))); this.plants.push(gr);
+    const n = this.cheap ? 800 : this.light ? 1600 : 3800, gr = inst(bake(blade), std(), n, false); for (let i = 0; i < n; i++) gr.setMatrixAt(i, mat([rand(-HALF, HALF), 0, rand(-HALF, HALF)], [0, rand(6), 0], rand(.6, 1.4))); this.plants.push(gr);
     // generators: engine, tank, pistons, flood lamp
     const gen = bake([[box(1.5, .14, 1), '#3a3d40', [0, .12, 0]], [box(.95, .62, .72), '#77604a', [-.12, .52, 0]], [cyl(.25, .25, .8, 14), '#8c3a2a', [-.12, 1.0, 0], [0, 0, 1.57]], [box(.3, .7, .62), '#4c5258', [.55, .55, 0]], [box(.04, .3, .4), '#1c2226', [.72, .66, 0]], [cyl(.06, .06, .8), '#55595c', [-.6, 1.1, .3]], [cyl(.09, .06, .12), '#55595c', [-.6, 1.5, .3]], [cyl(.32, .32, .1, 16), '#2c2f31', [-.66, .55, 0], [0, 0, 1.57]], [box(.08, 1.1, .08), '#33373a', [.72, .5, .46]], [box(.08, 1.1, .08), '#33373a', [.72, .5, -.46]], [box(.08, 1.1, .08), '#33373a', [-.72, .5, .46]], [box(.08, 1.1, .08), '#33373a', [-.72, .5, -.46]], [box(1.5, .07, .07), '#33373a', [0, 1.04, .46]], [box(1.5, .07, .07), '#33373a', [0, 1.04, -.46]],
       [cyl(.06, .09, 6, 8), '#4a4f54', [-.72, 3, -.62]], [box(1.3, .08, .08), '#4a4f54', [-.72, 5.9, -.62]], [box(.5, .34, .2), '#2a2d30', [-1.08, 5.9, -.55], [.45, 0, 0]], [box(.5, .34, .2), '#2a2d30', [-.36, 5.9, -.55], [.45, 0, 0]]]);
@@ -164,15 +164,15 @@ class View {
     this.claw = add(bake([[tor(.2, .04, 4.2), '#d0d4d8', [0, 0, 0], [0, 1.57, 0]], [cone(.06, .2, 6), '#d0d4d8', [0, .1, -.2]]]), std({ metalness: .5, roughness: .35 }), false);
     const puff = (o, s, col) => { const x = new T3.Sprite(new T3.SpriteMaterial({ map: this.tex.puff, color: col, transparent: true, opacity: o, depthWrite: false })); x.scale.setScalar(s); S.add(x); return x; };
     this.smoke = Array.from({ length: 5 }, () => Array.from({ length: 16 }, () => { const x = puff(.6, 4.2, '#566069'); x.userData = [rand(-3.2, 3.2), rand(.5, 3), rand(-3.2, 3.2)]; return x; }));
-    this.mist = Array.from({ length: this.cheap ? 8 : 34 }, () => { const x = puff(.09, rand(14, 24), '#9db4d8'); x.scale.y = rand(3, 6); x.position.set(rand(-55, 55), 1.3, rand(-55, 55)); return x; });
+    this.mist = Array.from({ length: this.cheap ? 8 : this.light ? 16 : 34 }, () => { const x = puff(.09, rand(14, 24), '#9db4d8'); x.scale.y = rand(3, 6); x.position.set(rand(-55, 55), 1.3, rand(-55, 55)); return x; });
     // passes: world, then hands over it
-    this.comp = new T3.EffectComposer(this.r, new T3.WebGLRenderTarget(2, 2, { type: T3.HalfFloatType, samples: this.cheap ? 0 : 2 }));
+    this.comp = new T3.EffectComposer(this.r, new T3.WebGLRenderTarget(2, 2, { type: T3.HalfFloatType, samples: this.cheap || this.light ? 0 : 2 }));
     this.pass = new T3.RenderPass(S, this.cam); this.comp.addPass(this.pass);
     const hands = this.hpass = new T3.RenderPass(this.vm.scene, this.vcam); hands.clear = false; hands.clearDepth = true; this.comp.addPass(hands);
     const bloom = new T3.UnrealBloomPass(new T3.Vector2(256, 256), .38, .45, .95), full = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => full(w / 2, h / 2); this.comp.addPass(bloom); this.comp.addPass(new T3.OutputPass());
     this.figure = null; this.resize();
   }
-  resize() { const w = innerWidth, h = innerHeight; if (!this.cheap) this.r.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt(1.25e6 / (w * h)))); /* a pixel budget holds 60 fps on an M1 */ this.r.setSize(w, h, false); this.comp?.setPixelRatio(this.r.getPixelRatio()); this.comp?.setSize(w, h); for (const c of [this.cam, this.vcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  resize() { const w = innerWidth, h = innerHeight; if (!this.cheap) this.r.setPixelRatio(Math.min(devicePixelRatio, Math.sqrt(this.budget / (w * h)))); this.r.setSize(w, h, false); this.comp?.setPixelRatio(this.r.getPixelRatio()); this.comp?.setSize(w, h); this.tall = Math.max(0, 1 - w / h); this.vcam.fov = 62 + this.tall * 50; this.vcam.position.x = this.tall * .2; for (const c of [this.cam, this.vcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
 
   makeHands() {
     const scene = new T3.Scene(); scene.add(new T3.HemisphereLight('#b4c2e6', '#6a4c3c', 2.6)); const l = new T3.DirectionalLight('#ffc9a8', 2.2); l.position.set(.6, 1, 1); scene.add(l);
@@ -269,7 +269,7 @@ class View {
     if (k.st === 'vault') y += Math.sin(clamp(k.t / k.dur) * 3.14) * .75; if (k.stun > 0) { pitch = lerp(pitch, -.7, clamp(k.stun)); roll += Math.sin(t * 7) * .05; }
     const sh = this.shake * this.shake * .06;
     cam.position.set(kx + rand(-sh, sh), y + rand(-sh, sh), kz + rand(-sh, sh)); cam.rotation.set(pitch + rand(-sh, sh) * .4, look.yaw, roll); this.camYaw = look.yaw; this.camPos = cam.position;
-    const fov = 78 + (k.dash > 0 ? 14 : 0) + (k.st === 'attack' ? 3 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, 1 - Math.pow(.0001, dt)); cam.updateProjectionMatrix(); }
+    const fov = 78 + this.tall * 34 + (k.dash > 0 ? 14 : 0) + (k.st === 'attack' ? 3 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, 1 - Math.pow(.0001, dt)); cam.updateProjectionMatrix(); }
     this.moon.position.set(kx - 34, 52, kz - 26); this.moon.target.position.set(kx, 0, kz); cam.updateMatrixWorld();
     this.eye.position.copy(cam.position); this.eye.target.position.set(0, -.08, -10).applyMatrix4(cam.matrixWorld); this.eye.color.set(k.rage > 0 ? '#ff3a20' : '#ffb59a'); this.eye.intensity = k.rage > 0 ? 24 : 17;
     this.scene.fog.color.set(k.rage > 0 ? '#3a1218' : '#1a2436'); this.scene.background.copy(this.scene.fog.color).multiplyScalar(.85);
@@ -307,7 +307,7 @@ class View {
   showcase(kind, dt) { // title: the mask in the fog. figures: every outline side by side
     const cam = this.cam; this.time += dt; if (!this.figure) { this.figure = killerFigure(); this.scene.add(this.figure); this.key = new T3.SpotLight('#ffd9c4', 7, 14, .6, .9, 1.2); this.scene.add(this.key, this.key.target); }
     const f = this.figure, t = this.time; f.visible = true; const z0 = 7; cam.fov = kind === 'title' ? 42 : 36; cam.updateProjectionMatrix();
-    if (kind === 'title') { f.position.set(1.05, 0, z0 - 1.6); f.rotation.y = Math.PI + .3 + Math.sin(t * .4) * .05; cam.position.set(0, 1.95, z0 + 2.4); cam.rotation.set(-.02, 0, 0); this.key.position.set(-1.5, 3.6, z0 + 2); this.key.target.position.set(.95, 1.9, z0 - 1); this.moon.position.set(6, 9, z0 - 10); this.moon.target.position.set(0, 1, z0); }
+    if (kind === 'title') { f.position.set(this.tall ? .12 : 1.05, 0, z0 - 1.6); f.rotation.y = Math.PI + .3 + Math.sin(t * .4) * .05; cam.position.set(0, 1.95, z0 + 2.4); cam.rotation.set(this.tall ? -.15 : -.02, 0, 0); this.key.position.set(-1.5, 3.6, z0 + 2); this.key.target.position.set(.95, 1.9, z0 - 1); this.moon.position.set(6, 9, z0 - 10); this.moon.target.position.set(0, 1, z0); }
     else { f.position.set(-5.4, 0, z0); f.rotation.y = Math.PI + .35; cam.position.set(0, 1.5, z0 + Math.max(9, 19 / cam.aspect)); this.plants.forEach(p => { p.visible = false; }); cam.rotation.set(-.03, 0, 0); this.moon.position.set(4, 9, z0 + 12); this.moon.target.position.set(0, 1, z0); this.moon.intensity = 4; this.scene.fog.density = .004; this.key.intensity = 0; }
     this.eye.intensity = 0; cam.updateMatrixWorld(); f.tears.material.color.set('#8fd4ff').multiplyScalar(1.2 + Math.sin(t * 2) * .5);
     this.world(1, dt); this.aura.visible = false; this.hpass.enabled = false; this.render(); this.aura.visible = true;

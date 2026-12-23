@@ -6,6 +6,7 @@ globalThis.CONFIG = {
   seed: 7,
   volume: v(0.55, 0, 1, 0.05),
   mouse_sens: v(0.0022, 0.0005, 0.006, 0.0001), // rad per px
+  touch_sens: v(0.0065, 0.002, 0.015, 0.0005), // same, for a finger
   // killer (m/s, s, m)
   killer_speed: v(4.6, 3, 7, 0.1),
   carry_speed: v(3.7, 2, 6, 0.1),
